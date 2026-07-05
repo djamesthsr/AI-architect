@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mission 3: AI Architect</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --bg-deep:#0a1a28;
+  --bg-panel:#0f2540;
+  --bg-panel-light:#173257;
+  --line:#3e7cb1;
+  --line-dim:#22496f;
+  --amber:#f2a93b;
+  --amber-dim:#c9862a;
+  --green:#6fcf97;
+  --red:#e88b8b;
+  --text:#e8eef3;
+  --muted:#84a6c2;
+  --mono:'IBM Plex Mono', monospace;
+  --display:'Space Grotesk', sans-serif;
+  --body:'IBM Plex Sans', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:
+    linear-gradient(var(--bg-deep), var(--bg-deep)),
+    repeating-linear-gradient(0deg, rgba(62,124,177,0.07) 0px, rgba(62,124,177,0.07) 1px, transparent 1px, transparent 32px),
+    repeating-linear-gradient(90deg, rgba(62,124,177,0.07) 0px, rgba(62,124,177,0.07) 1px, transparent 1px, transparent 32px);
+  color:var(--text);
+  font-family:var(--body);
+  min-height:100vh;
+  -webkit-font-smoothing:antialiased;
+}
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:0.001ms !important; transition-duration:0.001ms !important;}
+}
+
+.app{max-width:920px;margin:0 auto;padding:20px 20px 70px;}
+
+/* ---------- Top rail ---------- */
+.rail{
+  position:sticky;top:0;z-index:50;
+  background:linear-gradient(180deg, rgba(10,26,40,0.97), rgba(10,26,40,0.9));
+  border-bottom:1px solid var(--line-dim);
+  padding:12px 0 14px;
+  margin-bottom:26px;
+}
+.rail-top{display:flex;align-items:center;justify-content:space-between;padding:0 2px;margin-bottom:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.brand .mark{
+  width:30px;height:30px;border:1.5px solid var(--amber);border-radius:3px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:var(--mono);color:var(--amber);font-size:13px;font-weight:600;
+  transform:rotate(45deg);
+}
+.brand .mark span{transform:rotate(-45deg);}
+.brand-text{font-family:var(--mono);font-size:11px;letter-spacing:0.14em;color:var(--muted);text-transform:uppercase;}
+.brand-text b{color:var(--text);}
+.xp-pill{
+  font-family:var(--mono);font-size:12px;color:var(--amber);
+  border:1px solid var(--amber-dim);border-radius:20px;padding:5px 14px;
+  display:flex;align-items:center;gap:6px;white-space:nowrap;
+}
+.xp-pill .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+
+.progress-track{display:flex;gap:4px;padding:0 2px;}
+.progress-seg{
+  flex:1;height:5px;border-radius:3px;background:var(--line-dim);
+  cursor:pointer;position:relative;overflow:hidden;
+}
+.progress-seg.done{background:var(--green);}
+.progress-seg.active{background:var(--amber);}
+.progress-seg.locked{cursor:not-allowed;}
+
+/* ---------- Screens ---------- */
+.screen{display:none;animation:fadeIn 0.5s ease;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.eyebrow{
+  font-family:var(--mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;
+  color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:8px;
+}
+.eyebrow::before{content:'';width:16px;height:1px;background:var(--line);display:inline-block;}
+h1.title{
+  font-family:var(--display);font-size:clamp(26px,4.5vw,38px);font-weight:700;
+  margin:0 0 14px;line-height:1.15;color:var(--text);
+}
+h2.sub{font-family:var(--display);font-size:20px;font-weight:600;margin:0 0 10px;color:var(--text);}
+p.lead{font-size:15.5px;line-height:1.65;color:#c8d8e6;max-width:640px;}
+
+.panel{
+  background:var(--bg-panel);
+  border:1px solid var(--line-dim);
+  border-radius:6px;
+  padding:22px 24px;
+  position:relative;
+  margin-bottom:18px;
+}
+.panel::before{
+  content:'';position:absolute;top:8px;left:8px;width:10px;height:10px;
+  border-left:1.5px solid var(--line);border-top:1.5px solid var(--line);opacity:0.6;
+}
+.panel::after{
+  content:'';position:absolute;bottom:8px;right:8px;width:10px;height:10px;
+  border-right:1.5px solid var(--line);border-bottom:1.5px solid var(--line);opacity:0.6;
+}
+
+.btn{
+  font-family:var(--mono);font-size:13px;letter-spacing:0.03em;
+  background:transparent;border:1.5px solid var(--amber);color:var(--amber);
+  padding:11px 22px;border-radius:4px;cursor:pointer;transition:all 0.15s ease;
+  text-transform:uppercase;
+}
+.btn:hover:not(:disabled){background:var(--amber);color:var(--bg-deep);}
+.btn:disabled{opacity:0.35;cursor:not-allowed;border-color:var(--muted);color:var(--muted);}
+.btn.ghost{border-color:var(--line);color:var(--muted);}
+.btn.ghost:hover:not(:disabled){background:var(--line);color:var(--text);}
+.btn.solid{background:var(--amber);color:var(--bg-deep);}
+.btn.solid:hover{background:var(--amber-dim);}
+
+.nav-row{display:flex;justify-content:space-between;align-items:center;margin-top:22px;gap:10px;flex-wrap:wrap;}
+.hint{font-family:var(--mono);font-size:11.5px;color:var(--muted);}
+
+/* ---------- Workbench (signature element) ---------- */
+.workbench{
+  display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:18px 0 24px;
+}
+.bench-slot{
+  aspect-ratio:1;border:1.5px dashed var(--line-dim);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;
+  font-family:var(--mono);font-size:9px;color:var(--muted);text-align:center;padding:4px;
+  transition:all 0.4s ease;
+}
+.bench-slot.built{
+  border-style:solid;border-color:var(--amber);background:rgba(242,169,59,0.08);color:var(--amber);
+}
+.bench-slot .icon{font-size:18px;}
+
+/* ---------- Timeline (Activity 1a) ---------- */
+.timeline{display:flex;flex-direction:column;gap:10px;}
+.tl-stage{
+  border:1px solid var(--line-dim);border-radius:5px;background:var(--bg-panel);
+  cursor:pointer;overflow:hidden;
+}
+.tl-head{
+  display:flex;align-items:center;gap:14px;padding:15px 18px;
+}
+.tl-head .idx{font-family:var(--mono);color:var(--amber);font-size:12px;min-width:20px;}
+.tl-head .name{font-family:var(--display);font-weight:600;font-size:15.5px;flex:1;}
+.tl-head .chev{color:var(--muted);transition:transform 0.2s ease;font-size:12px;}
+.tl-stage.open .chev{transform:rotate(90deg);}
+.tl-stage.seen .idx{color:var(--green);}
+.tl-body{max-height:0;overflow:hidden;transition:max-height 0.3s ease;}
+.tl-stage.open .tl-body{max-height:200px;}
+.tl-body-inner{padding:0 18px 18px 52px;font-size:14px;line-height:1.6;color:#c8d8e6;}
+
+/* ---------- Dialog cards (Activity 1b) ---------- */
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;}
+.card{
+  border:1px solid var(--line-dim);border-radius:6px;background:var(--bg-panel);
+  min-height:170px;padding:18px;display:flex;flex-direction:column;gap:12px;
+  position:relative;
+}
+.card.viewed{border-color:var(--green);}
+.card .scenario{font-family:var(--display);font-weight:600;font-size:16px;flex:1;}
+.card .choices{display:flex;gap:8px;}
+.card .choices button{
+  flex:1;font-family:var(--mono);font-size:11px;padding:8px 6px;
+  border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:4px;cursor:pointer;
+}
+.card .choices button:hover{border-color:var(--amber);color:var(--amber);}
+.card .reveal{
+  display:none;font-size:13px;line-height:1.5;padding:10px 12px;border-radius:4px;
+  font-family:var(--body);
+}
+.card .reveal.show{display:block;animation:fadeIn 0.3s ease;}
+.card .reveal.correct{background:rgba(111,207,151,0.12);color:var(--green);border:1px solid rgba(111,207,151,0.4);}
+.card .reveal.incorrect{background:rgba(232,139,139,0.1);color:var(--red);border:1px solid rgba(232,139,139,0.35);}
+
+/* ---------- Quiz ---------- */
+.q-block{margin-bottom:22px;}
+.q-text{font-family:var(--display);font-size:15.5px;font-weight:600;margin-bottom:10px;}
+.q-options{display:flex;flex-direction:column;gap:8px;}
+.q-opt{
+  border:1px solid var(--line-dim);border-radius:5px;padding:11px 14px;cursor:pointer;
+  font-size:14px;transition:all 0.15s ease;background:var(--bg-panel);
+}
+.q-opt:hover{border-color:var(--line);}
+.q-opt.selected{border-color:var(--amber);background:rgba(242,169,59,0.08);}
+.q-opt.correct{border-color:var(--green);background:rgba(111,207,151,0.12);color:var(--green);}
+.q-opt.incorrect{border-color:var(--red);background:rgba(232,139,139,0.1);color:var(--red);}
+.q-opt.disabled{cursor:default;}
+.score-banner{
+  font-family:var(--mono);font-size:13px;padding:12px 16px;border-radius:5px;margin-top:14px;
+  border:1px solid var(--line-dim);
+}
+.score-banner.pass{border-color:var(--green);color:var(--green);}
+.score-banner.fail{border-color:var(--red);color:var(--red);}
+
+/* ---------- Branching scenario ---------- */
+.client-card{
+  border:1px solid var(--line-dim);border-radius:6px;background:var(--bg-panel);
+  padding:18px 20px;margin-bottom:14px;
+}
+.client-card .role{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:6px;}
+.client-card .need{font-family:var(--display);font-weight:600;font-size:16px;margin-bottom:12px;}
+.client-choices{display:flex;gap:10px;flex-wrap:wrap;}
+.client-choices button{
+  font-family:var(--mono);font-size:12px;padding:9px 16px;border-radius:4px;
+  border:1px solid var(--line);background:transparent;color:var(--text);cursor:pointer;
+}
+.client-choices button:hover:not(:disabled){border-color:var(--amber);color:var(--amber);}
+.client-choices button:disabled{opacity:0.4;cursor:default;}
+.client-feedback{margin-top:12px;font-size:13.5px;line-height:1.5;padding:10px 12px;border-radius:4px;display:none;}
+.client-feedback.show{display:block;}
+.client-feedback.correct{background:rgba(111,207,151,0.1);color:var(--green);border:1px solid rgba(111,207,151,0.35);}
+.client-feedback.incorrect{background:rgba(232,139,139,0.08);color:var(--red);border:1px solid rgba(232,139,139,0.3);}
+.scorecard{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-top:16px;}
+.scorecard .cell{border:1px solid var(--line-dim);border-radius:5px;padding:14px;text-align:center;}
+.scorecard .cell .val{font-family:var(--display);font-size:22px;font-weight:700;color:var(--amber);}
+.scorecard .cell .lbl{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;margin-top:4px;}
+
+/* ---------- Agent builder ---------- */
+.step-tag{font-family:var(--mono);font-size:11px;color:var(--amber);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:6px;}
+.chip-row{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;}
+.chip{
+  font-family:var(--mono);font-size:13px;padding:10px 18px;border:1.5px solid var(--line);border-radius:5px;
+  cursor:pointer;background:var(--bg-panel);color:var(--text);
+}
+.chip.picked{border-color:var(--amber);color:var(--amber);opacity:0.5;}
+.slot-row{display:flex;gap:10px;margin-bottom:6px;}
+.slot{
+  flex:1;min-height:52px;border:1.5px dashed var(--line-dim);border-radius:5px;
+  display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;color:var(--muted);
+  cursor:pointer;
+}
+.slot.filled{border-style:solid;border-color:var(--amber);color:var(--amber);background:rgba(242,169,59,0.06);}
+.arrow-lbl{text-align:center;color:var(--muted);font-family:var(--mono);font-size:11px;margin:2px 0;}
+
+.rules-table{width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13.5px;}
+.rules-table th,.rules-table td{border:1px solid var(--line-dim);padding:8px 12px;text-align:left;}
+.rules-table th{font-family:var(--mono);font-size:10.5px;color:var(--muted);text-transform:uppercase;}
+
+.chat-window{
+  border:1px solid var(--line-dim);border-radius:6px;background:#081422;padding:14px;
+  min-height:70px;margin-bottom:14px;display:flex;flex-direction:column;gap:8px;
+}
+.msg{max-width:78%;padding:9px 13px;border-radius:6px;font-size:13.5px;line-height:1.4;}
+.msg.user{align-self:flex-end;background:var(--bg-panel-light);}
+.msg.bot{align-self:flex-start;background:rgba(62,124,177,0.15);border:1px solid var(--line-dim);}
+.msg.bot.smart{border-color:var(--green);background:rgba(111,207,151,0.1);}
+.msg.bot.confused{border-color:var(--red);background:rgba(232,139,139,0.08);}
+.say-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.say-row button{
+  font-family:var(--mono);font-size:12px;padding:8px 14px;border:1px solid var(--line);background:transparent;
+  color:var(--text);border-radius:4px;cursor:pointer;
+}
+.say-row button:hover{border-color:var(--amber);color:var(--amber);}
+.say-row button.unexpected{border-color:var(--red);color:var(--red);}
+
+textarea.reflect{
+  width:100%;background:#081422;border:1px solid var(--line-dim);border-radius:5px;color:var(--text);
+  padding:12px 14px;font-family:var(--body);font-size:14px;min-height:70px;resize:vertical;
+}
+textarea.reflect:focus{outline:none;border-color:var(--amber);}
+
+/* ---------- Accordion ---------- */
+.acc-item{border:1px solid var(--line-dim);border-radius:5px;margin-bottom:10px;background:var(--bg-panel);overflow:hidden;}
+.acc-head{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;cursor:pointer;}
+.acc-head .name{font-family:var(--display);font-weight:600;font-size:15px;}
+.acc-head .chev{color:var(--muted);transition:transform 0.2s ease;}
+.acc-item.open .chev{transform:rotate(45deg);}
+.acc-body{max-height:0;overflow:hidden;transition:max-height 0.35s ease;}
+.acc-item.open .acc-body{max-height:340px;}
+.acc-body-inner{padding:0 18px 16px;font-size:13.5px;line-height:1.6;color:#c8d8e6;}
+.acc-body-inner ul{margin:8px 0;padding-left:18px;}
+
+.classify-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;}
+.classify-table th,.classify-table td{border:1px solid var(--line-dim);padding:9px 10px;}
+.classify-table th{font-family:var(--mono);font-size:10px;color:var(--muted);text-transform:uppercase;}
+.classify-table td.system-name{font-family:var(--display);font-weight:600;}
+.cbtn{
+  font-family:var(--mono);font-size:11px;padding:6px 10px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);border-radius:4px;cursor:pointer;margin-right:4px;
+}
+.cbtn.chosen{border-color:var(--amber);color:var(--amber);}
+.cbtn.right{border-color:var(--green);color:var(--green);}
+.cbtn.wrong{border-color:var(--red);color:var(--red);}
+
+/* ---------- Badge screen ---------- */
+.badge-stage{display:flex;flex-direction:column;align-items:center;text-align:center;padding:30px 0 10px;}
+.seal{
+  width:150px;height:150px;border-radius:50%;border:3px solid var(--amber);
+  display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:24px;
+  animation:stampIn 0.6s cubic-bezier(.2,1.4,.4,1);
+}
+@keyframes stampIn{0%{transform:scale(2) rotate(-14deg);opacity:0;}100%{transform:scale(1) rotate(-8deg);opacity:1;}}
+.seal-inner{
+  width:120px;height:120px;border-radius:50%;border:1.5px dashed var(--amber);
+  display:flex;align-items:center;justify-content:center;font-size:44px;
+}
+.badge-name{font-family:var(--display);font-size:24px;font-weight:700;margin-bottom:6px;}
+.badge-sub{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;margin-bottom:24px;}
+.xp-breakdown{display:flex;flex-direction:column;gap:8px;width:100%;max-width:340px;margin-bottom:26px;}
+.xp-line{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;border-bottom:1px dashed var(--line-dim);padding-bottom:6px;}
+.xp-line.total{color:var(--amber);font-weight:600;border-bottom:none;padding-top:4px;}
+.unlock-note{
+  border:1px solid var(--line-dim);border-radius:5px;padding:14px 18px;font-size:13.5px;color:var(--muted);
+  max-width:440px;
+}
+
+@media (max-width:520px){
+  .workbench{grid-template-columns:repeat(5,1fr);}
+  .scorecard{grid-template-columns:1fr;}
+  .bench-slot .icon{font-size:14px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="rail">
+    <div class="rail-top">
+      <div class="brand">
+        <div class="mark"><span>AI</span></div>
+        <div class="brand-text">Mission 3 &middot; <b>AI Architect</b></div>
+      </div>
+      <div class="xp-pill"><span class="dot"></span><span id="xpDisplay">0</span> XP</div>
+    </div>
+    <div class="progress-track" id="progressTrack"></div>
+  </div>
+
+  <!-- SCREEN 0: MISSION BRIEF -->
+  <section class="screen" id="screen-0">
+    <div class="eyebrow">Screen 1 &middot; Mission Brief</div>
+    <h1 class="title">The AI Innovation Council needs an architect.</h1>
+    <div class="panel">
+      <p class="lead">
+        Welcome to the AI Innovation Lab. Five clients are waiting on your workbench, each with a
+        different problem to solve. Some need fixed, predictable rules. Others need systems that learn
+        from experience. A few need both.
+      </p>
+      <p class="lead">
+        Your mission: understand how <b style="color:var(--text)">Rule-Based AI</b> and
+        <b style="color:var(--text)">Learning-Based AI</b> differ, learn how an
+        <b style="color:var(--text)">AI Agent</b> observes, decides, and acts, and then design the
+        right system for the right job.
+      </p>
+      <div class="workbench" id="benchIntro">
+        <div class="bench-slot"><span class="icon">&#9634;</span>FAQ Bot</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>Recommender</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>PIN Check</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>Study Aid</div>
+        <div class="bench-slot"><span class="icon">&#9634;</span>Airport Kiosk</div>
+      </div>
+      <p class="hint">Each workbench slot lights up as you complete the matching build later in this mission.</p>
+    </div>
+    <div class="nav-row">
+      <span class="hint">Estimated time: 8&ndash;10 minutes</span>
+      <button class="btn solid" onclick="goTo(1)">Begin Mission &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 1: TIMELINE -->
+  <section class="screen" id="screen-1">
+    <div class="eyebrow">Screen 2 &middot; Activity 1</div>
+    <h1 class="title">Evolution of AI</h1>
+    <p class="lead" style="margin-bottom:18px;">Click each stage to reveal how AI decision-making has changed over time. Open all four to continue.</p>
+    <div class="timeline" id="timeline"></div>
+    <div class="nav-row">
+      <span class="hint" id="tlHint">0 / 4 stages explored</span>
+      <button class="btn solid" id="tlContinue" disabled onclick="goTo(2)">Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 2: DIALOG CARDS -->
+  <section class="screen" id="screen-2">
+    <div class="eyebrow">Screen 3 &middot; Activity 1</div>
+    <h1 class="title">Rule vs. Learning Cards</h1>
+    <p class="lead" style="margin-bottom:18px;">For each scenario, guess whether it runs on Rule-Based AI or Learning AI, then flip to check.</p>
+    <div class="cards-grid" id="cardsGrid"></div>
+    <div class="nav-row">
+      <span class="hint" id="cardHint">0 / 6 cards viewed</span>
+      <button class="btn solid" id="cardContinue" disabled onclick="goTo(3)">Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 3: KNOWLEDGE CHECK -->
+  <section class="screen" id="screen-3">
+    <div class="eyebrow">Screen 4 &middot; Knowledge Check</div>
+    <h1 class="title">Quick Check</h1>
+    <p class="lead" style="margin-bottom:18px;">Score 80% or higher to continue. You can retry.</p>
+    <div id="quizWrap"></div>
+    <div class="nav-row">
+      <button class="btn ghost" id="quizRetry" style="display:none" onclick="resetQuiz()">Retry Quiz</button>
+      <span></span>
+      <button class="btn solid" id="quizContinue" disabled onclick="goTo(4)">Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 4: BRANCHING SCENARIO -->
+  <section class="screen" id="screen-4">
+    <div class="eyebrow">Screen 5 &middot; Activity 2</div>
+    <h1 class="title">AI Design Studio</h1>
+    <p class="lead" style="margin-bottom:6px;">You've joined an AI company. Five clients need your advice &mdash; choose the right approach for each.</p>
+    <div id="clientsWrap"></div>
+    <div class="scorecard" id="scorecard" style="display:none;"></div>
+    <div class="nav-row">
+      <span class="hint" id="clientHint">0 / 5 decisions made</span>
+      <button class="btn solid" id="clientContinue" disabled onclick="goTo(5)">Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 5: AGENT BUILDER -->
+  <section class="screen" id="screen-5">
+    <div class="eyebrow">Screen 6 &middot; Activity 3</div>
+    <h1 class="title">Build Your First AI Agent</h1>
+    <p class="lead" style="margin-bottom:18px;">You're designing an AI Receptionist. Work through each step.</p>
+
+    <div class="panel">
+      <div class="step-tag">Step 1 &middot; Arrange the workflow</div>
+      <p class="hint" style="margin-bottom:12px;">Click a chip, then click a slot to place it in order.</p>
+      <div class="chip-row" id="agentChips"></div>
+      <div class="slot-row" id="agentSlots"></div>
+      <p class="hint" id="agentOrderMsg" style="margin-top:8px;"></p>
+    </div>
+
+    <div class="panel" id="step2Panel" style="display:none;">
+      <div class="step-tag">Step 2 &middot; Rule-based logic</div>
+      <table class="rules-table">
+        <tr><th>Condition</th><th>Response</th></tr>
+        <tr><td>Hello</td><td>Welcome!</td></tr>
+        <tr><td>Bye</td><td>Goodbye!</td></tr>
+        <tr><td>Homework</td><td>Ask your teacher.</td></tr>
+      </table>
+      <div class="chat-window" id="chatWindow1"></div>
+      <div class="say-row">
+        <button onclick="sayTo('Hello','Welcome!','bot')">Say: Hello</button>
+        <button onclick="sayTo('Bye','Goodbye!','bot')">Say: Bye</button>
+        <button onclick="sayTo('Homework','Ask your teacher.','bot')">Say: Homework</button>
+      </div>
+      <button class="btn ghost" id="toStep3Btn" onclick="showStep3()" disabled>Try an unexpected message &rarr;</button>
+    </div>
+
+    <div class="panel" id="step3Panel" style="display:none;">
+      <div class="step-tag">Step 3 &middot; Unexpected situation</div>
+      <div class="say-row">
+        <button class="unexpected" onclick="sayUnexpected()">Say: "I'm worried because I failed my exam."</button>
+      </div>
+      <div id="step3Quiz" style="display:none;">
+        <div class="q-block">
+          <div class="q-text">Why did this happen?</div>
+          <div class="q-options" id="step3Options"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel" id="step4Panel" style="display:none;">
+      <div class="step-tag">Step 4 &middot; Upgrade to Learning AI</div>
+      <p class="hint" style="margin-bottom:12px;">Fixed Rules &rarr; Learning from Examples</p>
+      <button class="btn solid" id="upgradeBtn" onclick="upgradeAgent()">Upgrade the Receptionist</button>
+      <div class="chat-window" id="chatWindow2" style="display:none;margin-top:14px;"></div>
+      <div id="agentReflectWrap" style="display:none;margin-top:14px;">
+        <div class="q-text" style="font-size:14px;">What made the second AI better?</div>
+        <textarea class="reflect" id="agentReflect" placeholder="Type your thoughts..."></textarea>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn solid" id="agentContinue" disabled onclick="goTo(6)">Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 6: REFLECTION / ACCORDION -->
+  <section class="screen" id="screen-6">
+    <div class="eyebrow">Screen 7 &middot; Activity 4</div>
+    <h1 class="title">AI Decision Guide</h1>
+    <p class="lead" style="margin-bottom:18px;">Review the summary, then reflect and classify.</p>
+    <div id="accordionWrap"></div>
+
+    <h2 class="sub" style="margin-top:26px;">Reflection</h2>
+    <div class="panel">
+      <div class="q-text" style="font-size:14px;">Where do you see Rule-Based AI every day?</div>
+      <textarea class="reflect" id="refl1" placeholder="Your answer..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="q-text" style="font-size:14px;">Which Learning AI tool do you use most?</div>
+      <textarea class="reflect" id="refl2" placeholder="Your answer..."></textarea>
+    </div>
+    <div class="panel">
+      <div class="q-text" style="font-size:14px;">Would you trust AI to make every decision? Why?</div>
+      <textarea class="reflect" id="refl3" placeholder="Your answer..."></textarea>
+    </div>
+
+    <h2 class="sub" style="margin-top:26px;">Final Challenge &middot; Classify each system</h2>
+    <div class="panel">
+      <table class="classify-table" id="classifyTable"></table>
+      <p class="hint" id="classifyHint" style="margin-top:12px;">0 / 8 classified</p>
+    </div>
+
+    <div class="nav-row">
+      <span></span>
+      <button class="btn solid" id="reflectContinue" disabled onclick="goTo(7)">Submit &amp; Continue &rarr;</button>
+    </div>
+  </section>
+
+  <!-- SCREEN 7: BADGE -->
+  <section class="screen" id="screen-7">
+    <div class="eyebrow">Screen 8 &middot; Mission Complete</div>
+    <div class="badge-stage">
+      <div class="seal"><div class="seal-inner">&#127959;&#65039;</div></div>
+      <div class="badge-name">AI Architect Badge</div>
+      <div class="badge-sub">Mission 3 Complete</div>
+      <div class="xp-breakdown" id="xpBreakdown"></div>
+      <div class="unlock-note">
+        Your workbench is fully built. Mission 4 unlocks automatically &mdash; next you'll learn
+        <b style="color:var(--text)">how machines actually learn</b>: Supervised, Unsupervised,
+        and Reinforcement Learning.
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+/* ================= STATE ================= */
+const state = {
+  screen: 0,
+  maxUnlocked: 0,
+  xp: 0,
+  bonusKnowledge: false,
+  bonusDesign: false,
+  timelineOpened: new Set(),
+  cardsViewed: new Set(),
+  quizAnswers: {},
+  quizSubmitted: false,
+  clientAnswers: {},
+  agentOrder: [],
+  agentPicked: null,
+  step2Said: new Set(),
+  classify: {}
+};
+const SCREEN_COUNT = 8;
+
+function addXP(amount){
+  state.xp += amount;
+  document.getElementById('xpDisplay').textContent = state.xp;
+}
+
+/* ================= NAV / PROGRESS ================= */
+function renderProgress(){
+  const track = document.getElementById('progressTrack');
+  track.innerHTML = '';
+  for(let i=0;i<SCREEN_COUNT;i++){
+    const seg = document.createElement('div');
+    seg.className = 'progress-seg';
+    if(i < state.screen) seg.classList.add('done');
+    else if(i === state.screen) seg.classList.add('active');
+    if(i > state.maxUnlocked) seg.classList.add('locked');
+    seg.onclick = () => { if(i <= state.maxUnlocked) goTo(i); };
+    track.appendChild(seg);
+  }
+}
+
+function goTo(idx){
+  document.getElementById('screen-'+state.screen).classList.remove('active');
+  state.screen = idx;
+  if(idx > state.maxUnlocked) state.maxUnlocked = idx;
+  document.getElementById('screen-'+idx).classList.add('active');
+  renderProgress();
+  window.scrollTo({top:0, behavior:'smooth'});
+  if(idx === 7) renderBadgeScreen();
+}
+
+function unlockNext(){
+  if(state.maxUnlocked < state.screen + 1){
+    state.maxUnlocked = state.screen + 1;
+  }
+  renderProgress();
+}
+
+/* ================= TIMELINE ================= */
+const timelineData = [
+  {name:'Traditional Programming', text:'Computers follow exact instructions written by a programmer. Nothing changes unless a human edits the code.'},
+  {name:'Rule-Based AI', text:'AI follows IF&ndash;THEN rules crafted by humans. Fast and predictable, but only handles cases someone thought of in advance.'},
+  {name:'Learning AI', text:'AI learns patterns from examples and data instead of fixed rules, so it can handle situations no one explicitly programmed.'},
+  {name:'Modern AI Agents', text:'AI observes its environment, decides what to do, acts, and uses feedback to improve &mdash; combining rules, learning, and autonomy.'}
+];
+function renderTimeline(){
+  const wrap = document.getElementById('timeline');
+  wrap.innerHTML = '';
+  timelineData.forEach((stage, i)=>{
+    const el = document.createElement('div');
+    el.className = 'tl-stage';
+    el.innerHTML = `
+      <div class="tl-head">
+        <span class="idx">0${i+1}</span>
+        <span class="name">${stage.name}</span>
+        <span class="chev">&#10148;</span>
+      </div>
+      <div class="tl-body"><div class="tl-body-inner">${stage.text}</div></div>`;
+    el.onclick = () => {
+      el.classList.toggle('open');
+      if(!state.timelineOpened.has(i)){
+        state.timelineOpened.add(i);
+        el.classList.add('seen');
+        document.getElementById('tlHint').textContent = state.timelineOpened.size + ' / 4 stages explored';
+        if(state.timelineOpened.size === 4){
+          document.getElementById('tlContinue').disabled = false;
+        }
+      }
+    };
+    wrap.appendChild(el);
+  });
+}
+
+/* ================= DIALOG CARDS ================= */
+const cardsData = [
+  {front:'ATM PIN Verification', answer:'rule', explain:'Rule-Based AI &mdash; follows fixed security rules.'},
+  {front:'Netflix Movie Recommendation', answer:'learning', explain:'Learning AI &mdash; learns your viewing preferences.'},
+  {front:'Traffic Signal Timer', answer:'rule', explain:'Rule-Based AI &mdash; predefined timing.'},
+  {front:'Spam Email Detection', answer:'learning', explain:'Learning AI &mdash; improves through data.'},
+  {front:'Calculator', answer:'rule', explain:'Rule-Based AI &mdash; executes programmed calculations.'},
+  {front:'ChatGPT', answer:'learning', explain:'Learning AI &mdash; predicts responses using learned patterns.'}
+];
+function renderCards(){
+  const grid = document.getElementById('cardsGrid');
+  grid.innerHTML = '';
+  cardsData.forEach((card, i)=>{
+    const el = document.createElement('div');
+    el.className = 'card';
+    el.innerHTML = `
+      <div class="scenario">${card.front}</div>
+      <div class="choices" id="choices-${i}">
+        <button onclick="answerCard(${i},'rule')">Rule-Based AI</button>
+        <button onclick="answerCard(${i},'learning')">Learning AI</button>
+      </div>
+      <div class="reveal" id="reveal-${i}"></div>`;
+    grid.appendChild(el);
+  });
+}
+function answerCard(i, choice){
+  if(state.cardsViewed.has(i)) return;
+  state.cardsViewed.add(i);
+  const card = cardsData[i];
+  const reveal = document.getElementById('reveal-'+i);
+  const correct = choice === card.answer;
+  reveal.className = 'reveal show ' + (correct ? 'correct' : 'incorrect');
+  reveal.innerHTML = (correct ? '&#10003; Correct. ' : '&#10007; Not quite. ') + card.explain;
+  document.getElementById('choices-'+i).querySelectorAll('button').forEach(b=>b.disabled=true);
+  document.getElementById(`choices-${i}`).parentElement.classList.add('viewed');
+  document.getElementById('cardHint').textContent = state.cardsViewed.size + ' / 6 cards viewed';
+  if(state.cardsViewed.size === 6){
+    document.getElementById('cardContinue').disabled = false;
+  }
+}
+
+/* ================= KNOWLEDGE CHECK ================= */
+const quizData = [
+  {q:'Which AI learns from experience?', opts:['Rule-Based AI','Learning AI','Both equally','Neither'], correct:1},
+  {q:'Can Rule-Based AI improve automatically?', opts:['True','False'], correct:1},
+  {q:'Which AI handles unexpected questions better?', opts:['Rule-Based AI','Learning AI'], correct:1},
+  {q:'Which AI follows IF–THEN rules?', opts:['Rule-Based AI','Learning AI'], correct:0}
+];
+function renderQuiz(){
+  const wrap = document.getElementById('quizWrap');
+  wrap.innerHTML = '';
+  quizData.forEach((item, qi)=>{
+    const block = document.createElement('div');
+    block.className = 'q-block';
+    block.innerHTML = `<div class="q-text">${qi+1}. ${item.q}</div>
+      <div class="q-options" id="qopts-${qi}"></div>`;
+    wrap.appendChild(block);
+    const optsWrap = block.querySelector(`#qopts-${qi}`);
+    item.opts.forEach((opt, oi)=>{
+      const o = document.createElement('div');
+      o.className = 'q-opt';
+      o.textContent = opt;
+      o.onclick = () => selectQuizOption(qi, oi);
+      optsWrap.appendChild(o);
+    });
+  });
+}
+function selectQuizOption(qi, oi){
+  if(state.quizSubmitted) return;
+  state.quizAnswers[qi] = oi;
+  const optsWrap = document.getElementById('qopts-'+qi);
+  [...optsWrap.children].forEach((el,idx)=>{
+    el.classList.toggle('selected', idx===oi);
+  });
+  if(Object.keys(state.quizAnswers).length === quizData.length){
+    submitQuiz();
+  }
+}
+function submitQuiz(){
+  state.quizSubmitted = true;
+  let correctCount = 0;
+  quizData.forEach((item, qi)=>{
+    const optsWrap = document.getElementById('qopts-'+qi);
+    [...optsWrap.children].forEach((el, oi)=>{
+      el.classList.add('disabled');
+      if(oi === item.correct) el.classList.add('correct');
+      else if(oi === state.quizAnswers[qi]) el.classList.add('incorrect');
+    });
+    if(state.quizAnswers[qi] === item.correct) correctCount++;
+  });
+  const pct = Math.round((correctCount/quizData.length)*100);
+  const wrap = document.getElementById('quizWrap');
+  const banner = document.createElement('div');
+  const passed = pct >= 80;
+  banner.className = 'score-banner ' + (passed ? 'pass' : 'fail');
+  banner.textContent = `Score: ${correctCount}/${quizData.length} (${pct}%) ${passed ? '— Passed!' : '— Try again, 80% needed.'}`;
+  wrap.appendChild(banner);
+  if(passed){
+    document.getElementById('quizContinue').disabled = false;
+    if(correctCount === quizData.length && !state.bonusKnowledge){
+      state.bonusKnowledge = true;
+      addXP(20);
+    }
+  } else {
+    document.getElementById('quizRetry').style.display = 'inline-block';
+  }
+}
+function resetQuiz(){
+  state.quizAnswers = {};
+  state.quizSubmitted = false;
+  document.getElementById('quizRetry').style.display = 'none';
+  document.getElementById('quizContinue').disabled = true;
+  renderQuiz();
+}
+
+/* ================= BRANCHING SCENARIO ================= */
+const clientsData = [
+  {role:'Client 01', need:'School FAQ Bot', options:['Rule','Learning'], correct:'Rule',
+    feedback:{Rule:'Excellent choice! Rule-Based AI is ideal because the answers are fixed and predictable.',
+      Learning:'Learning AI would work, but it would increase complexity without adding much value.'}, bench:0},
+  {role:'Client 02', need:'Movie Recommendation App', options:['Rule','Learning'], correct:'Learning',
+    feedback:{Learning:'Excellent choice! Preferences vary per person, so learning from behavior beats fixed rules.',
+      Rule:'Rule-Based AI can\'t capture everyone\'s changing taste — this needs to learn from data.'}, bench:1},
+  {role:'Client 03', need:'Bank PIN Verification', options:['Rule','Learning'], correct:'Rule',
+    feedback:{Rule:'Excellent choice! Security checks need exact, predictable logic — no room for guessing.',
+      Learning:'Learning AI introduces uncertainty where a fixed, auditable rule is required.'}, bench:2},
+  {role:'Client 04', need:'Personal Study Assistant', options:['Rule','Learning'], correct:'Learning',
+    feedback:{Learning:'Excellent choice! It needs to adapt to each student\'s pace and gaps over time.',
+      Rule:'Fixed rules can\'t adjust to each learner\'s unique needs — this calls for Learning AI.'}, bench:3},
+  {role:'Client 05', need:'Airport Customer Support', options:['Rule','Learning','Hybrid'], correct:'Hybrid',
+    feedback:{Hybrid:'Excellent choice! Fixed info like gate numbers uses rules, while handling open-ended questions needs learning.',
+      Rule:'Rules alone can\'t handle the wide variety of traveler questions.',
+      Learning:'Learning alone is overkill for simple fixed facts like gate numbers — combine both.'}, bench:4}
+];
+function renderClients(){
+  const wrap = document.getElementById('clientsWrap');
+  wrap.innerHTML = '';
+  clientsData.forEach((c, i)=>{
+    const el = document.createElement('div');
+    el.className = 'client-card';
+    el.innerHTML = `
+      <div class="role">${c.role}</div>
+      <div class="need">${c.need}</div>
+      <div class="client-choices" id="cchoices-${i}">
+        ${c.options.map(opt=>`<button onclick="answerClient(${i},'${opt}')">${opt}${opt==='Hybrid'?' (Rule + Learning)':' AI'}</button>`).join('')}
+      </div>
+      <div class="client-feedback" id="cfeedback-${i}"></div>`;
+    wrap.appendChild(el);
+  });
+}
+function answerClient(i, choice){
+  if(state.clientAnswers[i]) return;
+  state.clientAnswers[i] = choice;
+  const c = clientsData[i];
+  const correct = choice === c.correct;
+  const fb = document.getElementById('cfeedback-'+i);
+  fb.className = 'client-feedback show ' + (correct ? 'correct' : 'incorrect');
+  fb.textContent = c.feedback[choice] || (correct ? 'Correct!' : 'Not the ideal fit here.');
+  document.getElementById('cchoices-'+i).querySelectorAll('button').forEach(b=>b.disabled=true);
+  if(correct) document.getElementById('bench-'+c.bench)?.classList.add('built');
+  document.getElementById('clientHint').textContent = Object.keys(state.clientAnswers).length + ' / 5 decisions made';
+  if(Object.keys(state.clientAnswers).length === 5){
+    finishClients();
+  }
+}
+function finishClients(){
+  document.getElementById('clientContinue').disabled = false;
+  let correctCount = 0;
+  clientsData.forEach((c,i)=>{ if(state.clientAnswers[i]===c.correct) correctCount++; });
+  const pct = Math.round((correctCount/5)*100);
+  const sc = document.getElementById('scorecard');
+  sc.style.display = 'grid';
+  sc.innerHTML = `
+    <div class="cell"><div class="val">${pct}%</div><div class="lbl">Design Accuracy</div></div>
+    <div class="cell"><div class="val">${pct>=80?'Excellent':pct>=60?'Good':'Fair'}</div><div class="lbl">Reasoning</div></div>
+    <div class="cell"><div class="val">${'★'.repeat(Math.max(1,Math.round(pct/20)))}</div><div class="lbl">Client Satisfaction</div></div>`;
+  if(correctCount === 5 && !state.bonusDesign){
+    state.bonusDesign = true;
+    addXP(20);
+  }
+}
+
+/* ================= AGENT BUILDER ================= */
+const agentOrderCorrect = ['Observe','Decide','Act'];
+function renderAgentStep1(){
+  const chipsWrap = document.getElementById('agentChips');
+  const slotsWrap = document.getElementById('agentSlots');
+  chipsWrap.innerHTML = '';
+  slotsWrap.innerHTML = '';
+  const shuffled = ['Decide','Observe','Act'];
+  shuffled.forEach(label=>{
+    const chip = document.createElement('div');
+    chip.className = 'chip';
+    chip.textContent = label;
+    chip.dataset.label = label;
+    chip.onclick = () => pickChip(chip);
+    chipsWrap.appendChild(chip);
+  });
+  for(let i=0;i<3;i++){
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+    slot.textContent = 'Slot ' + (i+1);
+    slot.dataset.index = i;
+    slot.onclick = () => placeInSlot(slot);
+    slotsWrap.appendChild(slot);
+  }
+}
+function pickChip(chip){
+  if(chip.classList.contains('picked')) return;
+  document.querySelectorAll('.chip').forEach(c=>c.style.outline='none');
+  state.agentPicked = chip;
+  chip.style.outline = '2px solid var(--amber)';
+}
+function placeInSlot(slot){
+  if(!state.agentPicked || slot.classList.contains('filled')) return;
+  slot.textContent = state.agentPicked.dataset.label;
+  slot.classList.add('filled');
+  slot.dataset.label = state.agentPicked.dataset.label;
+  state.agentPicked.classList.add('picked');
+  state.agentPicked.style.outline = 'none';
+  state.agentPicked = null;
+  checkAgentOrder();
+}
+function checkAgentOrder(){
+  const slots = [...document.querySelectorAll('.slot')];
+  if(slots.every(s=>s.classList.contains('filled'))){
+    const order = slots.map(s=>s.dataset.label);
+    const msg = document.getElementById('agentOrderMsg');
+    if(JSON.stringify(order) === JSON.stringify(agentOrderCorrect)){
+      msg.textContent = '✓ Correct — Observe → Decide → Act.';
+      msg.style.color = 'var(--green)';
+      document.getElementById('step2Panel').style.display = 'block';
+    } else {
+      msg.textContent = '✗ Not quite the right order. Reset and try again.';
+      msg.style.color = 'var(--red)';
+      setTimeout(()=>{
+        document.querySelectorAll('.chip').forEach(c=>c.classList.remove('picked'));
+        renderAgentStep1();
+      }, 1300);
+    }
+  }
+}
+function sayTo(userText, botText, type){
+  state.step2Said.add(userText);
+  const win = document.getElementById('chatWindow1');
+  win.innerHTML += `<div class="msg user">${userText}</div><div class="msg bot">${botText}</div>`;
+  win.scrollTop = win.scrollHeight;
+  if(state.step2Said.size >= 2){
+    document.getElementById('toStep3Btn').disabled = false;
+  }
+}
+function showStep3(){
+  document.getElementById('step3Panel').style.display = 'block';
+}
+function sayUnexpected(){
+  const win = document.getElementById('chatWindow1');
+  win.innerHTML += `<div class="msg user">I'm worried because I failed my exam.</div><div class="msg bot confused">I don't understand.</div>`;
+  win.scrollTop = win.scrollHeight;
+  const quiz = document.getElementById('step3Quiz');
+  quiz.style.display = 'block';
+  const optsWrap = document.getElementById('step3Options');
+  if(optsWrap.children.length) return;
+  const options = [
+    {text:'No rule existed', correct:true},
+    {text:'Internet stopped', correct:false},
+    {text:'AI forgot', correct:false}
+  ];
+  options.forEach(opt=>{
+    const o = document.createElement('div');
+    o.className = 'q-opt';
+    o.textContent = opt.text;
+    o.onclick = () => {
+      [...optsWrap.children].forEach(c=>c.classList.add('disabled'));
+      if(opt.correct){
+        o.classList.add('correct');
+        document.getElementById('step4Panel').style.display = 'block';
+      } else {
+        o.classList.add('incorrect');
+        [...optsWrap.children].find(c=>c.textContent==='No rule existed').classList.add('correct');
+        document.getElementById('step4Panel').style.display = 'block';
+      }
+    };
+    optsWrap.appendChild(o);
+  });
+}
+function upgradeAgent(){
+  document.getElementById('upgradeBtn').disabled = true;
+  const win2 = document.getElementById('chatWindow2');
+  win2.style.display = 'flex';
+  win2.innerHTML = `<div class="msg user">I'm worried because I failed my exam.</div>
+    <div class="msg bot smart">I'm sorry to hear that. Would you like some study tips?</div>`;
+  document.getElementById('agentReflectWrap').style.display = 'block';
+  document.getElementById('agentContinue').disabled = false;
+  document.getElementById('bench-3')?.classList.add('built');
+}
+
+/* ================= ACCORDION ================= */
+const accordionData = [
+  {name:'Rule-Based AI', html:`<ul>
+      <li><b>Advantages:</b> predictable, transparent, fast, easy to audit.</li>
+      <li><b>Limitations:</b> can't handle cases nobody anticipated; needs manual updates.</li>
+      <li><b>Examples:</b> calculators, traffic lights, ATM PIN checks.</li></ul>`},
+  {name:'Learning AI', html:`<ul>
+      <li><b>Advantages:</b> adapts to new data, handles unpredictable input, improves over time.</li>
+      <li><b>Limitations:</b> needs lots of data, can be a "black box," may make mistakes on rare cases.</li>
+      <li><b>Examples:</b> recommendation engines, spam filters, ChatGPT.</li></ul>`},
+  {name:'AI Agents', html:`<p><b>Observe</b> the environment &rarr; <b>Decide</b> what to do &rarr; <b>Act</b> on that decision &rarr; use the outcome to improve next time. Modern agents often blend rules for the fixed parts and learning for the unpredictable parts.</p>`},
+  {name:'Can AI Replace Humans?', html:`<p>Not entirely. AI is excellent at speed, scale, and pattern-finding, but human judgement still matters for ethics, empathy, and situations with no precedent. The best systems pair AI's speed with human oversight.</p>`}
+];
+function renderAccordion(){
+  const wrap = document.getElementById('accordionWrap');
+  wrap.innerHTML = '';
+  accordionData.forEach((sec, i)=>{
+    const el = document.createElement('div');
+    el.className = 'acc-item';
+    el.innerHTML = `
+      <div class="acc-head">
+        <span class="name">${sec.name}</span>
+        <span class="chev">+</span>
+      </div>
+      <div class="acc-body"><div class="acc-body-inner">${sec.html}</div></div>`;
+    el.querySelector('.acc-head').onclick = () => el.classList.toggle('open');
+    wrap.appendChild(el);
+  });
+}
+
+/* ================= CLASSIFICATION CHALLENGE ================= */
+const classifyData = [
+  {name:'Calculator', correct:'Rule'},
+  {name:'Netflix', correct:'Hybrid'},
+  {name:'Google Maps', correct:'Hybrid'},
+  {name:'ATM Menu', correct:'Rule'},
+  {name:'ChatGPT', correct:'Learning'},
+  {name:'Weather Forecast', correct:'Hybrid'},
+  {name:'Customer FAQ Bot', correct:'Rule'},
+  {name:'Spam Filter', correct:'Learning'}
+];
+function renderClassify(){
+  const table = document.getElementById('classifyTable');
+  table.innerHTML = `<tr><th>System</th><th colspan="3">Classify</th></tr>` +
+    classifyData.map((item,i)=>`
+      <tr>
+        <td class="system-name">${item.name}</td>
+        <td colspan="3" id="crow-${i}">
+          <button class="cbtn" onclick="classifyItem(${i},'Rule')">Rule</button>
+          <button class="cbtn" onclick="classifyItem(${i},'Learning')">Learning</button>
+          <button class="cbtn" onclick="classifyItem(${i},'Hybrid')">Hybrid</button>
+        </td>
+      </tr>`).join('');
+}
+function classifyItem(i, choice){
+  if(state.classify[i]) return;
+  state.classify[i] = choice;
+  const row = document.getElementById('crow-'+i);
+  const item = classifyData[i];
+  [...row.querySelectorAll('button')].forEach(b=>{
+    b.disabled = true;
+    if(b.textContent === choice) b.classList.add('chosen');
+    if(b.textContent === item.correct) b.classList.add('right');
+    else if(b.textContent === choice && choice !== item.correct) b.classList.add('wrong');
+  });
+  const count = Object.keys(state.classify).length;
+  document.getElementById('classifyHint').textContent = count + ' / 8 classified';
+  if(count === 8){
+    document.getElementById('classifyHint').textContent += ' — Nice work! Many modern systems are hybrid.';
+    checkReflectDone();
+  }
+}
+function checkReflectDone(){
+  if(Object.keys(state.classify).length === 8){
+    document.getElementById('reflectContinue').disabled = false;
+  }
+}
+
+/* ================= BADGE SCREEN ================= */
+function renderBadgeScreen(){
+  if(!state.completionAwarded){
+    state.completionAwarded = true;
+    addXP(70);
+  }
+  const wrap = document.getElementById('xpBreakdown');
+  wrap.innerHTML = `
+    <div class="xp-line"><span>Mission Completion</span><span>+70 XP</span></div>
+    <div class="xp-line"><span>Perfect Knowledge Check</span><span>${state.bonusKnowledge ? '+20 XP' : '—'}</span></div>
+    <div class="xp-line"><span>Perfect AI Design Challenge</span><span>${state.bonusDesign ? '+20 XP' : '—'}</span></div>
+    <div class="xp-line total"><span>Total</span><span>${state.xp} XP</span></div>`;
+}
+
+/* ================= INIT ================= */
+function initBenchIds(){
+  const bench = document.getElementById('benchIntro');
+  [...bench.children].forEach((el,i)=>{ el.id = 'bench-'+i; });
+}
+renderProgress();
+initBenchIds();
+renderTimeline();
+renderCards();
+renderQuiz();
+renderClients();
+renderAgentStep1();
+renderAccordion();
+renderClassify();
+document.getElementById('screen-0').classList.add('active');
+</script>
+</body>
+</html>
